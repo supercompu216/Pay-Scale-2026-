@@ -1,0 +1,111 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pay Scale 2026 Dashboard</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--tx:#1b2433;--mu:#64708a;--ac:#2563eb;--ac2:#dbe7ff;--bd:#e2e7f1}
+[data-t="green"]{--bg:#f1f8f4;--ac:#15803d;--ac2:#d6f1e0}
+[data-t="purple"]{--bg:#f7f3fd;--ac:#7c3aed;--ac2:#e9defc}
+[data-t="orange"]{--bg:#fff7f0;--ac:#ea580c;--ac2:#ffe1cc}
+[data-t="dark"]{--bg:#0f172a;--card:#1e293b;--tx:#e8eefb;--mu:#94a3b8;--ac:#38bdf8;--ac2:#0c4a6e;--bd:#334155}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Segoe UI,sans-serif;background:var(--bg);color:var(--tx);transition:.3s}
+header{background:var(--ac);color:#fff;padding:18px 22px}header h1{margin:0;font-size:20px}header p{margin:4px 0 0;opacity:.85;font-size:13px}
+[data-t="dark"] header{color:#0f172a}
+.bar{display:flex;flex-wrap:wrap;gap:8px;padding:12px 22px;align-items:center}
+button,.btn{background:var(--card);color:var(--tx);border:1px solid var(--bd);padding:8px 14px;border-radius:8px;cursor:pointer;font-size:13px}
+button:hover,.btn:hover{border-color:var(--ac)}button.on,.chip.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+[data-t="dark"] button.on,[data-t="dark"] .chip.on{color:#0f172a}
+.dots span{display:inline-block;width:20px;height:20px;border-radius:50%;margin-left:4px;cursor:pointer;border:2px solid #fff;box-shadow:0 0 0 1px var(--bd)}
+main{padding:0 22px 30px;max-width:1300px;margin:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:14px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:14px}
+.grid .card{margin:0}
+.k small{color:var(--mu);font-size:12px}.k b{display:block;font-size:22px;margin-top:4px;color:var(--ac)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chip{padding:6px 11px;border-radius:20px;border:1px solid var(--bd);cursor:pointer;font-size:13px;background:var(--card)}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{padding:7px 10px;text-align:right;border-bottom:1px solid var(--bd)}th:first-child,td:first-child{text-align:left}
+th{background:var(--ac2);position:sticky;top:0}.sc{max-height:360px;overflow:auto}tr.sel td{background:var(--ac2)}tr.cl{cursor:pointer}
+h2{font-size:15px;margin:0 0 10px}.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:800px){.two{grid-template-columns:1fr}}
+#log{font-size:13px;color:var(--mu);margin-left:6px}.mic.on{animation:p 1s infinite}@keyframes p{50%{opacity:.5}}
+.up{color:#16a34a}svg text{fill:var(--mu);font-size:10px}
+</style></head><body data-t="blue">
+<header><h1>QUETTA WATER AND SANITATION AUTHORITY</h1><p>Existing and Revised Pay Scales w.e.f. 01-07-2026 &middot; BPS 1 to 22</p></header>
+<div class="bar">
+<button onclick="nextTheme()">&#127912; Switch Color</button>
+<span class="dots" id="dots"></span>
+<label class="btn">&#11014; Upload Excel<input type="file" id="f" accept=".xlsx,.xls" hidden></label>
+<button onclick="dl()">&#11015; Download Excel</button>
+<button class="mic" id="mic" onclick="voice()">&#127908; Voice Assistant</button><span id="log">Try: "scale 12", "revised", "compare", "maximum of scale 7"</span>
+</div>
+<main>
+<div class="grid" id="kpi"></div>
+<div class="card"><h2>Select Pay Scale</h2><div class="chips" id="chips"></div>
+<div style="margin-top:10px"><button id="vE" onclick="setV('E')">Existing</button> <button id="vR" onclick="setV('R')">Revised</button> <button id="vC" onclick="setV('C')">Compare</button></div></div>
+<div class="two"><div class="card"><h2 id="dt">Scale details</h2><div class="sc"><table id="st"></table></div></div>
+<div class="card"><h2>Stage progression</h2><div id="ch"></div>
+<h2 style="margin-top:14px">Stage lookup</h2><input id="sg" type="number" min="0" placeholder="Stage no." oninput="look()" style="padding:7px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--tx)"> <b id="lr"></b></div></div>
+<div class="card"><h2>All Scales Overview (click a row)</h2><div class="sc"><table id="ov"></table></div></div>
+<div class="card"><h2>Conveyance Allowance</h2><table id="cv"></table></div>
+</main>
+<div class="card" id="audit"></div>
+<p class="sub" style="text-align:center;margin-top:28px;font-size:14px;font-weight:600">Prepared by Sheikh Inam Ul Haq, Computer Programmer, Q-WASA, Quetta.</p>
+</div>
+<script>
+let D={"1":{"E":[13550,430],"R":[16280,520]},"2":{"E":[13820,490],"R":[16600,590]},"3":{"E":[14260,580],"R":[17130,700]},"4":{"E":[14690,660],"R":[17650,800]},"5":{"E":[15230,750],"R":[18300,910]},"6":{"E":[15760,840],"R":[18930,1010]},"7":{"E":[16310,910],"R":[19590,1100]},"8":{"E":[16890,1000],"R":[20290,1210]},"9":{"E":[17470,1090],"R":[20990,1310]},"10":{"E":[18050,1190],"R":[21680,1430]},"11":{"E":[18650,1310],"R":[22410,1580]},"12":{"E":[19770,1430],"R":[23750,1720]},"13":{"E":[21160,1560],"R":[25420,1880]},"14":{"E":[22530,1740],"R":[27060,2090]},"15":{"E":[23920,1980],"R":[28730,2380]},"16":{"E":[28070,2260],"R":[33720,2720]},"17":{"E":[45070,3420],"R":[54140,4110]},"18":{"E":[56880,4260],"R":[68330,5120]},"19":{"E":[87840,4530],"R":[105510,5450]},"20":{"E":[102470,6690],"R":[123090,8040]},"21":{"E":[113790,7420],"R":[136680,8920]},"22":{"E":[122190,8710],"R":[146770,10470]}},CV=[["BPS 1 - 4", 1785, 2678], ["BPS 5 - 10", 1932, 2898], ["BPS 11 - 15", 2856, 4284], ["BPS 16 - 22", 5000, 7500]],sel=1,view='R';
+const TH=['blue','green','purple','orange','dark'],COL={blue:'#2563eb',green:'#15803d',purple:'#7c3aed',orange:'#ea580c',dark:'#0f172a'};
+const n=x=>Number(x).toLocaleString('en-PK'),N=s=>s<=16?30:s<=19?20:14;
+const st=(s,t)=>{const[m,i]=D[s][t],k=N(s),a=[];for(let j=1;j<=k;j++)a.push(m+j*i);return a};
+const mx=(s,t)=>{const a=st(s,t);return a[a.length-1]};
+const $=id=>document.getElementById(id);
+$('dots').innerHTML=TH.map(t=>`<span style="background:${COL[t]}" onclick="theme('${t}')"></span>`).join('');
+function theme(t){document.body.dataset.t=t}
+function nextTheme(){theme(TH[(TH.indexOf(document.body.dataset.t)+1)%TH.length])}
+function setV(v){view=v;render()}
+function pick(s){sel=s;render()}
+function render(){
+ const sc=Object.keys(D).map(Number).sort((a,b)=>a-b);
+ ['E','R','C'].forEach(v=>$('v'+v).classList.toggle('on',v==view));
+ $('chips').innerHTML=sc.map(s=>`<span class="chip ${s==sel?'on':''}" onclick="pick(${s})">BPS ${s}</span>`).join('');
+ const e=D[sel].E,r=D[sel].R,pc=((r[0]/e[0]-1)*100).toFixed(1);
+ $('kpi').innerHTML=[['Selected','BPS '+sel],['Stages',N(sel)],['Revised Min',n(r[0])],['Revised Increment',n(r[1])],['Revised Max',n(mx(sel,'R'))],['Min Rise vs Existing',pc+'%']].map(x=>`<div class="card k"><small>${x[0]}</small><b>${x[1]}</b></div>`).join('');
+ $('dt').textContent=`BPS ${sel} \u2013 `+(view=='E'?'Existing':view=='R'?'Revised':'Existing vs Revised');
+ const a=st(sel,'E'),b=st(sel,'R');let h;
+ if(view=='C'){h='<tr><th>Stage</th><th>Existing</th><th>Revised</th><th>Diff</th></tr><tr><td>Min</td><td>'+n(e[0])+'</td><td>'+n(r[0])+'</td><td class=up>+'+n(r[0]-e[0])+'</td></tr>'+a.map((v,i)=>`<tr><td>${i+1}</td><td>${n(v)}</td><td>${n(b[i])}</td><td class=up>+${n(b[i]-v)}</td></tr>`).join('')}
+ else{const x=view=='E'?a:b,m=D[sel][view];h='<tr><th>Stage</th><th>Basic Pay</th><th>Increment</th></tr><tr><td>Min</td><td>'+n(m[0])+'</td><td>-</td></tr>'+x.map((v,i)=>`<tr><td>${i+1}</td><td>${n(v)}</td><td>${n(m[1])}</td></tr>`).join('')}
+ $('st').innerHTML=h;
+ const W=420,H=200,M=Math.max(...b),pts=(x,m0)=>[m0,...x].map((v,i,z)=>(30+i*(W-40)/(z.length-1))+','+(H-20-v/M*(H-40))).join(' ');
+ $('ch').innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%"><polyline fill="none" stroke="#94a3b8" stroke-width="2" points="${pts(a,e[0])}"/><polyline fill="none" stroke="var(--ac)" stroke-width="2.5" points="${pts(b,r[0])}"/><text x="30" y="${H-4}">Min</text><text x="${W-60}" y="${H-4}">Stage ${N(sel)}</text><text x="34" y="14">Max ${n(M)}</text><text x="${W-150}" y="14">&#9644; Existing (grey)</text><text x="${W-60}" y="28" style="fill:var(--ac)">&#9644; Revised</text></svg>`;
+ $('ov').innerHTML='<tr><th>BPS</th><th>Exist Min</th><th>Exist Inc</th><th>Exist Max</th><th>Rev Min</th><th>Rev Inc</th><th>Rev Max</th><th>Stages</th><th>Rise</th></tr>'+sc.map(s=>`<tr class="cl ${s==sel?'sel':''}" onclick="pick(${s})"><td>BPS ${s}</td><td>${n(D[s].E[0])}</td><td>${n(D[s].E[1])}</td><td>${n(mx(s,'E'))}</td><td>${n(D[s].R[0])}</td><td>${n(D[s].R[1])}</td><td>${n(mx(s,'R'))}</td><td>${N(s)}</td><td class=up>${((D[s].R[0]/D[s].E[0]-1)*100).toFixed(1)}%</td></tr>`).join('');
+ $('cv').innerHTML='<tr><th>BPS</th><th>Existing</th><th>Revised</th></tr>'+CV.map(c=>`<tr><td>${c[0]}</td><td>${n(c[1])}</td><td>${n(c[2])}</td></tr>`).join('');
+ look()}
+function look(){const v=$('sg').value,o=$('lr');if(v===''){o.textContent='';return}const k=+v;
+ if(k<0||k>N(sel)){o.textContent='BPS '+sel+' has stages 0-'+N(sel);return}
+ o.textContent=`Existing ${n(D[sel].E[0]+k*D[sel].E[1])} \u2192 Revised ${n(D[sel].R[0]+k*D[sel].R[1])}`}
+$('f').onchange=ev=>{const f=ev.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=e=>{try{
+ const wb=XLSX.read(e.target.result,{type:'array'}),rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1}),nd={},nc=[];let cur=null;
+ rows.forEach(r=>{const t=(r[1]+'').trim().toUpperCase();
+  if(typeof r[0]=='number'&&r[0]>=1&&r[0]<=22&&(t=='E'||t=='R'))cur=r[0];
+  if(cur&&(t=='E'||t=='R')&&typeof r[2]=='number'&&typeof r[3]=='number'){(nd[cur]=nd[cur]||{})[t]=[r[2],r[3]]}
+  r.forEach((c,i)=>{if(typeof c=='string'&&/^BPS \d/.test(c.trim())){const v=r.slice(i+1).filter(x=>typeof x=='number');if(v.length>=2)nc.push([c.trim(),v[0],v[1]])}})});
+ const ok=Object.keys(nd).length&&Object.values(nd).every(x=>x.E&&x.R);if(!ok)throw 0;D=nd;if(nc.length)CV=nc;sel=+Object.keys(D).sort((a,b)=>a-b)[0];render();say('Excel file loaded, '+Object.keys(D).length+' scales')}catch(x){alert('Could not read pay scales. Please use the same layout as Pay_Scale_2026.xlsx')}};rd.readAsArrayBuffer(f);ev.target.value=''};
+function dl(){const sc=Object.keys(D).map(Number).sort((a,b)=>a-b),hd=['BPS','Type','Min','Inc','Max'];for(let i=1;i<=30;i++)hd.push(i);
+ const A=[['QUETTA WATER AND SANITATION AUTHORITY'],['EXISTING AND REVISED PAY SCALES W.E.F 01-07-2026'],hd];
+ sc.forEach(s=>['E','R'].forEach(t=>A.push([t=='E'?s:'',t,D[s][t][0],D[s][t][1],mx(s,t),...st(s,t)])));
+ const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(A),'2026');
+ XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['BPS','Existing','Revised'],...CV]),'Conveyance');XLSX.writeFile(wb,'Pay_Scale_2026_Export.xlsx')}
+function say(t){$('log').textContent=t;try{const u=new SpeechSynthesisUtterance(t);speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function cmd(q){q=q.toLowerCase();const m=q.match(/\d+/g)||[],s=m.length?+m[0]:null,has=w=>q.includes(w);
+ if(has('color')||has('colour')||has('theme')){nextTheme();return say('Color changed')}
+ if(has('download')||has('export')){dl();return say('Downloading Excel file')}
+ if(has('compare')){view='C';render();return say('Comparing existing and revised for BPS '+sel)}
+ if(has('existing')&&!s){view='E';render();return say('Showing existing scale '+sel)}
+ if(has('revised')&&!s){view='R';render();return say('Showing revised scale '+sel)}
+ if(has('next')){if(D[sel+1])sel++;render();return say('BPS '+sel)}
+ if(has('previous')||has('back')){if(D[sel-1])sel--;render();return say('BPS '+sel)}
+ if(s&&D[s]){sel=s;if(has('existing'))view='E';if(has('revised'))view='R';render();const t=view=='E'?'E':'R',d=D[s][t],w=t=='E'?'existing':'revised';
+  if(m.length>1&&+m[1]<=N(s)&&has('stage'))return say(`BPS ${s} stage ${m[1]} ${w} pay is ${n(d[0]+m[1]*d[1])} rupees`);
+  if(has('max'))return say(`BPS ${s} ${w} maximum is ${n(mx(s,t))}`);if(has('min'))return say(`BPS ${s} ${w} minimum is ${n(d[0])}`);if(has('inc'))return say(`BPS ${s} ${w} increment is ${n(d[1])}`);
+  return say(`BPS ${s} ${w}: minimum ${n(d[0])}, increment ${n(d[1])}, maximum ${n(mx(s,t))}, ${N(s)} stages`)}
+ say('Sorry, I did not understand. Say scale and a number from 1 to 22')}
+function voice(){const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R)return say('Voice recognition is not supported in this browser. Use Chrome or Edge.');
+ const r=new R(),b=$('mic');r.lang='en-US';b.classList.add('on');$('log').textContent='Listening...';
+ r.onresult=e=>{const t=e.results[0][0].transcript;$('log').textContent='Heard: '+t;cmd(t)};r.onend=()=>b.classList.remove('on');r.onerror=()=>{b.classList.remove('on');$('log').textContent='Microphone unavailable or blocked'};r.start()}
+render();
+</script></body></html>
